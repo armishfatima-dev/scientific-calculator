@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scientific Calculator</title>
+  <style>
+    /* Default: Light Theme Variables */
+    :root {
+      --bg: #e0e5ec;
+      --text-main: #2d3748;
+      --text-sub: #718096;
+      --shadow-light: #ffffff;
+      --shadow-dark: #a3b1c6;
+      --accent: #2563eb;
+      --accent-shadow-dark: #1d4ed8;
+      --clear-btn: #ef4444;
+      --clear-shadow-dark: #dc2626;
+      --func-color: #7c3aed;
+    }
+
+    /* Dark Theme Variables */
+    [data-theme="dark"] {
+      --bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --shadow-light: #2d3d54;
+      --shadow-dark: #0f172a;
+      --accent: #3b82f6;
+      --accent-shadow-dark: #1d4ed8;
+      --clear-btn: #f87171;
+      --clear-shadow-dark: #b91c1c;
+      --func-color: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body {
+      background-color: var(--bg);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* FLUID CONTAINER */
+    .calculator {
+      background: var(--bg);
+      width: 100%;
+      max-width: clamp(340px, 32vw, 460px);
+      border-radius: clamp(24px, 3vw, 36px);
+      padding: clamp(18px, 2.5vw, 30px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2vw, 24px);
+      
+      box-shadow: 
+        14px 14px 28px var(--shadow-dark), 
+        -14px -14px 28px var(--shadow-light);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      font-size: clamp(0.75rem, 1vw, 0.9rem);
+      font-weight: 700;
+      color: var(--accent);
+      padding: clamp(6px, 0.8vw, 10px) clamp(12px, 1.2vw, 18px);
+      border-radius: 20px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg);
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+
+    .theme-btn {
+      font-size: clamp(0.75rem, 1vw, 0.9rem);
+      font-weight: 700;
+      color: var(--text-main);
+      padding: clamp(6px, 0.8vw, 10px) clamp(10px, 1vw, 14px);
+      border-radius: 20px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg);
+      box-shadow: 3px 3px 6px var(--shadow-dark), -3px -3px 6px var(--shadow-light);
+      border: none;
+    }
+
+    .theme-btn:active {
+      box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+    }
+
+    .title-text {
+      font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+    }
+
+    /* RECESSED DISPLAY */
+    .display-container {
+      background: var(--bg);
+      border-radius: clamp(16px, 2vw, 24px);
+      padding: clamp(16px, 2vw, 24px);
+      text-align: right;
+      min-height: clamp(90px, 12vh, 130px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      word-break: break-all;
+      overflow-x: auto;
+      
+      box-shadow: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+    }
+
+    .expression {
+      color: var(--text-sub);
+      font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+      min-height: 1.4rem;
+    }
+
+    .result {
+      color: var(--text-main);
+      font-size: clamp(2rem, 2.8vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(10px, 1.4vw, 18px);
+    }
+
+    /* BUTTON STYLES */
+    button.key {
+      outline: none;
+      border: none;
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+      font-weight: 600;
+      padding: clamp(14px, 1.8vh, 22px) 0;
+      border-radius: clamp(14px, 1.8vw, 20px);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      
+      box-shadow: 
+        6px 6px 12px var(--shadow-dark), 
+        -6px -6px 12px var(--shadow-light);
+    }
+
+    button.key:active {
+      box-shadow: 
+        inset 5px 5px 10px var(--shadow-dark), 
+        inset -5px -5px 10px var(--shadow-light);
+      transform: translateY(1px);
+    }
+
+    button.operator {
+      color: var(--accent);
+    }
+
+    button.function {
+      color: var(--func-color);
+    }
+
+    button.clear {
+      color: #ffffff;
+      background: var(--clear-btn);
+      box-shadow: 
+        5px 5px 10px var(--shadow-dark), 
+        -5px -5px 10px var(--shadow-light),
+        inset 0px 0px 10px var(--clear-shadow-dark);
+    }
+
+    button.clear:active {
+      box-shadow: 
+        inset 5px 5px 10px var(--clear-shadow-dark), 
+        inset -5px -5px 10px var(--clear-shadow-dark);
+    }
+
+    button.equals {
+      background: var(--accent);
+      color: #ffffff;
+      grid-column: span 2;
+      box-shadow: 
+        5px 5px 10px var(--shadow-dark), 
+        -5px -5px 10px var(--shadow-light),
+        inset 0px 0px 10px var(--accent-shadow-dark);
+    }
+
+    button.equals:active {
+      box-shadow: 
+        inset 5px 5px 10px var(--accent-shadow-dark), 
+        inset -5px -5px 10px var(--accent-shadow-dark);
+    }
+
+    @media (max-width: 480px) {
+      .calculator {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="header">
+      <div class="header-controls">
+        <span class="mode-badge" id="angleMode" onclick="toggleAngleMode()">DEG</span>
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+      <span class="title-text">Scientific Calc</span>
+    </div>
+
+    <div class="display-container">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="keypad">
+      <!-- Row 1 -->
+      <button class="key clear" onclick="clearAll()">AC</button>
+      <button class="key" onclick="deleteLast()">DEL</button>
+      <button class="key function" onclick="appendFunc('sin')">sin</button>
+      <button class="key function" onclick="appendFunc('cos')">cos</button>
+
+      <!-- Row 2 -->
+      <button class="key function" onclick="appendValue('θ')">θ</button>
+      <button class="key operator" onclick="appendOperator('(')">(</button>
+      <button class="key operator" onclick="appendOperator(')')">)</button>
+      <button class="key operator" onclick="appendOperator('/')">÷</button>
+
+      <!-- Row 3 -->
+      <button class="key" onclick="appendValue('7')">7</button>
+      <button class="key" onclick="appendValue('8')">8</button>
+      <button class="key" onclick="appendValue('9')">9</button>
+      <button class="key operator" onclick="appendOperator('*')">×</button>
+
+      <!-- Row 4 -->
+      <button class="key" onclick="appendValue('4')">4</button>
+      <button class="key" onclick="appendValue('5')">5</button>
+      <button class="key" onclick="appendValue('6')">6</button>
+      <button class="key operator" onclick="appendOperator('-')">−</button>
+
+      <!-- Row 5 -->
+      <button class="key" onclick="appendValue('1')">1</button>
+      <button class="key" onclick="appendValue('2')">2</button>
+      <button class="key" onclick="appendValue('3')">3</button>
+      <button class="key operator" onclick="appendOperator('+')">+</button>
+
+      <!-- Row 6 -->
+      <button class="key" onclick="appendValue('0')">0</button>
+      <button class="key" onclick="appendValue('.')">.</button>
+      <button class="key equals" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let currentInput = "";
+    let isDegree = true;
+
+    const exprDisplay = document.getElementById("expression");
+    const resDisplay = document.getElementById("result");
+    const angleModeBtn = document.getElementById("angleMode");
+    const themeBtn = document.getElementById("themeBtn");
+
+    // Theme Toggle Functionality
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      if (currentTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeBtn.innerText = "🌙";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeBtn.innerText = "☀️";
+      }
+    }
+
+    function toggleAngleMode() {
+      isDegree = !isDegree;
+      angleModeBtn.innerText = isDegree ? "DEG" : "RAD";
+      if (currentInput !== "") calculate();
+    }
+
+    function appendValue(val) {
+      if (val === '.' && currentInput.endsWith('.')) return;
+      currentInput += val;
+      updateDisplay();
+    }
+
+    function appendOperator(op) {
+      if (currentInput === "" && op !== "(") return;
+      const lastChar = currentInput.slice(-1);
+      const operators = ['+', '-', '*', '/'];
+      if (operators.includes(lastChar) && operators.includes(op)) {
+        currentInput = currentInput.slice(0, -1) + op;
+      } else {
+        currentInput += op;
+      }
+      updateDisplay();
+    }
+
+    function appendFunc(fn) {
+      currentInput += fn + "(";
+      updateDisplay();
+    }
+
+    function clearAll() {
+      currentInput = "";
+      resDisplay.innerText = "0";
+      exprDisplay.innerText = "";
+    }
+
+    function deleteLast() {
+      currentInput = currentInput.slice(0, -1);
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      let formatted = currentInput.replaceAll('/', '÷').replaceAll('*', '×');
+      exprDisplay.innerText = formatted;
+    }
+
+    function calculate() {
+      try {
+        if (!currentInput) return;
+
+        let evalExpr = currentInput;
+
+        const openCount = (evalExpr.match(/\(/g) || []).length;
+        const closeCount = (evalExpr.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          evalExpr += ')'.repeat(openCount - closeCount);
+        }
+
+        if (evalExpr.includes("θ")) {
+          let thetaVal = prompt("Enter value for θ (Theta):", "45");
+          if (thetaVal === null || thetaVal.trim() === "") return;
+          evalExpr = evalExpr.replaceAll("θ", `(${thetaVal})`);
+        }
+
+        evalExpr = evalExpr.replace(/sin\(([^)]+)\)/g, (_, angle) => {
+          return `Math.sin(${isDegree ? `(${angle}) * Math.PI / 180` : angle})`;
+        });
+
+        evalExpr = evalExpr.replace(/cos\(([^)]+)\)/g, (_, angle) => {
+          return `Math.cos(${isDegree ? `(${angle}) * Math.PI / 180` : angle})`;
+        });
+
+        let outcome = Function(`'use strict'; return (${evalExpr})`)();
+
+        if (typeof outcome === "number") {
+          outcome = Math.round(outcome * 1e10) / 1e10;
+        }
+
+        resDisplay.innerText = outcome;
+      } catch (err) {
+        resDisplay.innerText = "Error";
+      }
+    }
+  </script>
+</body>
+</html>
+
