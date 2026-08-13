@@ -27,8 +27,14 @@ A modern, mobile-first scientific calculator built with pure **HTML5**, **CSS3 (
 
 ## 🚀 Local Development
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/armishfatima-dev/scientific-calculator.git
-   ```
-2. Open `index.html` directly in any web browser!
+To run this project locally on your machine:
+
+1. Click the green **Code** button at the top of this repository page and select **Download ZIP**.
+2. Extract the downloaded `.zip` file on your computer.
+3. Open `index.html` in your browser (or open the folder in VS Code).
+
+---
+
+## 📸 Portfolio & Project Context
+Built as part of a dedicated frontend development portfolio to showcase fundamental web architecture, clean state management, and user-centric responsive design.
+
